@@ -6,6 +6,10 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a shop front photo for a field visit.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose a shop front photo to attach to a field visit.</string>
 	<key>CFBundleDisplayName</key>
 	<string>FieldSync</string>
 	<key>CFBundleExecutable</key>

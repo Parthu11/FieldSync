@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/app_database.dart';
 import '../../../core/network/connectivity_service.dart';
 import '../../../core/sync/sync_service.dart';
+import '../data/app_photo_store.dart';
 import '../data/mock_visit_remote.dart';
 import '../data/sqlite_visit_repository.dart';
 import '../domain/visit.dart';
@@ -47,11 +49,18 @@ final syncServiceProvider = Provider<SyncService>((ref) {
   return sync;
 });
 
+final photoStoreProvider = Provider<AppPhotoStore>((ref) => AppPhotoStore());
+
+final visitPhotoFileProvider = FutureProvider.autoDispose.family<File, String>(
+  (ref, path) => ref.watch(photoStoreProvider).resolve(path),
+);
+
 final visitRecorderProvider = Provider<VisitRecorder>(
   (ref) => VisitRecorder(
     ref.watch(visitRepositoryProvider),
     now: DateTime.now,
     newId: const Uuid().v4,
+    photos: ref.watch(photoStoreProvider),
   ),
 );
 

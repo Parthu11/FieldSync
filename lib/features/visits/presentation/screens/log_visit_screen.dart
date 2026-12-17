@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/visit.dart';
 import '../../domain/visit_recorder.dart';
+import '../widgets/shop_photo_field.dart';
 
 class LogVisitScreen extends StatefulWidget {
   const LogVisitScreen({
@@ -22,6 +23,7 @@ class _LogVisitScreenState extends State<LogVisitScreen> {
   final _shopName = TextEditingController();
   final _note = TextEditingController();
   VisitOutcome? _outcome;
+  String? _photoSource;
   bool _saving = false;
   bool _saveFailed = false;
 
@@ -46,6 +48,7 @@ class _LogVisitScreenState extends State<LogVisitScreen> {
         shopName: _shopName.text,
         outcome: _outcome!,
         note: _note.text,
+        photoSource: _photoSource,
       );
     } catch (_) {
       if (mounted) {
@@ -132,6 +135,11 @@ class _LogVisitScreenState extends State<LogVisitScreen> {
                           hintText: 'Add details to remember or follow up on',
                           alignLabelWithHint: true,
                         ),
+                      ),
+                      const SizedBox(height: 16),
+                      ShopPhotoField(
+                        enabled: !_saving,
+                        onChanged: (path) => _photoSource = path,
                       ),
                       if (_saveFailed) ...[
                         const SizedBox(height: 16),

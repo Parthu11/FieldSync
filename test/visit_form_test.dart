@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:field_sync/features/visits/data/app_photo_store.dart';
 import 'package:field_sync/features/visits/domain/visit.dart';
 import 'package:field_sync/features/visits/domain/visit_recorder.dart';
 import 'package:field_sync/features/visits/domain/visit_repository.dart';
@@ -22,6 +23,7 @@ void main() {
       repository,
       now: () => DateTime(2026, 3, 8),
       newId: () => 'test-id',
+      photos: AppPhotoStore(),
     );
     await tester.pumpWidget(
       MaterialApp(

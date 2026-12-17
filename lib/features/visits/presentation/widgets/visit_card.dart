@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/visit.dart';
+import '../visit_providers.dart';
 import 'sync_status_badge.dart';
 
 class VisitCard extends StatelessWidget {
@@ -31,19 +33,7 @@ class VisitCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: AppColors.mint,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(
-                  Icons.storefront_rounded,
-                  color: AppColors.teal,
-                  size: 22,
-                ),
-              ),
+              _ShopThumbnail(photoPath: visit.photoPath),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -100,6 +90,39 @@ class VisitCard extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _ShopThumbnail extends ConsumerWidget {
+  const _ShopThumbnail({required this.photoPath});
+
+  final String? photoPath;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final path = photoPath;
+    final file = path == null
+        ? null
+        : ref.watch(visitPhotoFileProvider(path)).value;
+    const fallback = ColoredBox(
+      color: AppColors.mint,
+      child: Icon(Icons.storefront_rounded, color: AppColors.teal, size: 22),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox.square(
+        dimension: 42,
+        child: file == null
+            ? fallback
+            : Image.file(
+                file,
+                fit: BoxFit.cover,
+                cacheWidth: 126,
+                semanticLabel: 'Shop photo',
+                errorBuilder: (_, _, _) => fallback,
+              ),
       ),
     );
   }
