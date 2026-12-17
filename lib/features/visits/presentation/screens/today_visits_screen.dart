@@ -21,6 +21,7 @@ class _TodayVisitsScreenState extends ConsumerState<TodayVisitsScreen> {
   late DateTime _day;
   late final AppLifecycleListener _lifecycle;
   Timer? _midnight;
+  bool _openingVisit = false;
 
   @override
   void initState() {
@@ -66,21 +67,29 @@ class _TodayVisitsScreenState extends ConsumerState<TodayVisitsScreen> {
   }
 
   Future<void> _logVisit() async {
+    if (_openingVisit) return;
+    _openingVisit = true;
     final sync = ref.read(syncServiceProvider);
-    final saved = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => LogVisitScreen(
-          recorder: ref.read(visitRecorderProvider),
-          onSaved: () => unawaited(sync.requestSync()),
-        ),
+    final recorder = ref.read(visitRecorderProvider);
+    final route = MaterialPageRoute<bool>(
+      builder: (_) => LogVisitScreen(
+        recorder: recorder,
+        onSaved: () => unawaited(sync.requestSync()),
       ),
     );
-    if (mounted && saved == true) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          const SnackBar(content: Text('Visit saved on this device.')),
-        );
+
+    try {
+      final saved = await Navigator.of(context).push(route);
+      if (mounted && saved == true) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            const SnackBar(content: Text('Visit saved on this device.')),
+          );
+      }
+      await route.completed;
+    } finally {
+      _openingVisit = false;
     }
   }
 
@@ -149,6 +158,7 @@ class _TodayVisitsScreenState extends ConsumerState<TodayVisitsScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
+        heroTag: null,
         onPressed: _logVisit,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Add visit'),
