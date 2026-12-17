@@ -50,13 +50,19 @@ app.*.map.json
 # Local editor and credential files
 .vscode/
 .env
+.envrc
+.secrets/
 .env.*
 !.env.example
 *.jks
 *.keystore
 *.p12
+*.pfx
 *.mobileprovision
 *.pem
 *.key
 **/key.properties
 **/local.properties
+
+# Kotlin compiler caches
+/android/.kotlin/
