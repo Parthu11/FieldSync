@@ -13,13 +13,17 @@ FieldSync is a Flutter app for field agents who visit shops in areas with unreli
 
 ## Run
 
-Install Flutter and the tooling for an Android device or an iOS simulator. This project was developed with Flutter 3.47.8 and Dart 3.13.7. The connectivity plugin is pinned to 7.0.0 for compatibility with Xcode 16.4. Run the following command from the repository root with a device or simulator available.
+Install Flutter and the tooling for an Android device or an iOS simulator. The builds were verified with Flutter 3.47.8 and Dart 3.13.7. The connectivity plugin is pinned to 7.0.0 for compatibility with Xcode 16.4. Open the `FieldSync` repository directory, where `pubspec.yaml` is located, and run this command with a device or simulator available.
 
 ```bash
 flutter pub get && flutter run
 ```
 
-When multiple devices are connected, use `flutter devices` and pass the desired device to `flutter run -d <device-id>`.
+When multiple devices are connected, use `flutter devices` and pass the desired device to `flutter run -d <device-id>`. For example, with an iPhone 16 Pro simulator already running:
+
+```bash
+flutter pub get && flutter run -d 'iPhone 16 Pro'
+```
 
 ## Features
 
@@ -69,16 +73,16 @@ flutter test
 | --- | --- |
 | Dependency setup and formatting | Passed |
 | `flutter analyze` | No issues found |
-| `flutter test` | 20 passed |
+| `flutter test` | 21 passed |
 | `flutter build apk --debug` | Passed |
 | `flutter build ios --simulator --debug` | Passed on Xcode 16.4 |
 
-The automated suite uses temporary SQLite files and controlled clocks, responses and connections. It covers failed-write safety, automatic and manual retry, timeout recovery, single-worker behavior, the crash-after-acceptance case, local-day filtering, form validation and photo persistence.
+The automated suite uses temporary SQLite files and controlled clocks, responses and connections. It covers failed-write safety, automatic and manual retry, timeout recovery, single-worker behavior, the crash-after-acceptance case, local-day filtering, form validation, save feedback and photo persistence.
 
 ### Device checks
 
 - **iPhone 16 Pro, iOS 18.6 simulator.** Verified the empty state, inline validation, a single save after repeated taps, online sync, multiple offline saves, Pending badges, reconnection, temporary failure, and automatic and manual retry. An interrupted upload kept its original mock receipt and a previous-day visit synced outside the Today list.
-- **Android API 37 emulator.** Verified launch, the empty state, inline validation, and an online form save with one local row and one mock receipt. The emulator stopped rendering reliably on repeat launches, so the full offline and retry flow was exercised on iOS.
+- **Android API 37 emulator.** The initial check covered launch, the empty state, inline validation, and an online form save with one local row and one mock receipt. The fresh emulator stayed offline during the recheck. The Android debug APK built successfully, and the full offline and retry flow was rechecked on iOS.
 - **Photo storage.** Verified a saved attachment on iOS after the picker-source fixture was deleted. It rendered as a thumbnail from application support storage. A separate full process restart of the final iOS build preserved a seeded visit, its attachment bytes and its single receipt. Physical-device camera capture and permission prompts remain unverified.
 
 ## Trade-offs and next step

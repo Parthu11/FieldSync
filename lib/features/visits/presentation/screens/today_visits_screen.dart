@@ -69,6 +69,7 @@ class _TodayVisitsScreenState extends ConsumerState<TodayVisitsScreen> {
   Future<void> _logVisit() async {
     if (_openingVisit) return;
     _openingVisit = true;
+    ScaffoldMessenger.of(context).removeCurrentSnackBar();
     final sync = ref.read(syncServiceProvider);
     final recorder = ref.read(visitRecorderProvider);
     final route = MaterialPageRoute<bool>(

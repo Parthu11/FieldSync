@@ -1,12 +1,19 @@
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:field_sync/core/database/app_database.dart';
+import 'package:field_sync/core/network/connectivity_service.dart';
 import 'package:field_sync/features/visits/data/app_photo_store.dart';
 import 'package:field_sync/features/visits/domain/visit.dart';
 import 'package:field_sync/features/visits/domain/visit_recorder.dart';
 import 'package:field_sync/features/visits/domain/visit_repository.dart';
 import 'package:field_sync/features/visits/presentation/screens/log_visit_screen.dart';
+import 'package:field_sync/features/visits/presentation/screens/today_visits_screen.dart';
+import 'package:field_sync/features/visits/presentation/visit_providers.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
   final shop = find.byType(TextFormField).first;
@@ -126,6 +133,54 @@ void main() {
     expect(repository.writes, hasLength(2));
     expect(find.text('Open form'), findsOneWidget);
   });
+
+  testWidgets('a new visit form clears the previous save confirmation', (
+    tester,
+  ) async {
+    final repository = FormRepository();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(AppDatabase(databaseFactoryFfi)),
+          visitRepositoryProvider.overrideWithValue(repository),
+          connectivityProvider.overrideWith((ref) {
+            final network = ConnectivityService(OfflineConnectivity())
+              ..setMode(NetworkMode.offline);
+            ref.onDispose(() => unawaited(network.dispose()));
+            return network;
+          }),
+        ],
+        child: const MaterialApp(home: TodayVisitsScreen()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Add visit'));
+    await tester.pumpAndSettle();
+    await fillForm(tester);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    final confirmation = find.text('Visit saved on this device.');
+    expect(confirmation, findsOneWidget);
+
+    await tester.tap(find.text('Add visit'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Log Visit'), findsOneWidget);
+    expect(confirmation, findsNothing);
+    expect(repository.writes, hasLength(1));
+  });
+}
+
+class OfflineConnectivity implements Connectivity {
+  @override
+  Stream<List<ConnectivityResult>> get onConnectivityChanged =>
+      const Stream.empty();
+
+  @override
+  Future<List<ConnectivityResult>> checkConnectivity() async => [
+    ConnectivityResult.none,
+  ];
 }
 
 class FormRepository implements VisitRepository {
@@ -137,6 +192,15 @@ class FormRepository implements VisitRepository {
     writes.add(visit);
     return write ?? Future<void>.value();
   }
+
+  @override
+  Stream<void> get changes => const Stream.empty();
+
+  @override
+  Future<VisitDay> forDay(DateTime localDay) async => VisitDay(writes);
+
+  @override
+  Future<int> recoverInterrupted(DateTime now) async => 0;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
